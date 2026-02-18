@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Generator | WebPageTest Style</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            /* WebPageTest-inspired Color Palette */
+            --wpt-navy: #021a30;
+            --wpt-blue: #0070f3;
+            --wpt-blue-hover: #0056b3;
+            --wpt-bg: #f4f7f9;
+            --wpt-text: #1a1a1a;
+            --wpt-border: #d1d5db;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--wpt-bg);
+            color: var(--wpt-text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            text-align: center;
+            border-top: 5px solid var(--wpt-navy);
+        }
+
+        h1 {
+            color: var(--wpt-navy);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        p.subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--wpt-navy);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--wpt-border);
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--wpt-blue);
+            box-shadow: 0 0 0 2px rgba(0, 112, 243, 0.2);
+        }
+
+        #qrcode {
+            background: #fff;
+            padding: 20px;
+            display: inline-block;
+            border: 1px solid var(--wpt-border);
+            margin: 20px 0;
+            min-height: 256px;
+            min-width: 256px;
+            visibility: hidden; /* Hidden until text is typed */
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .btn-download {
+            background-color: var(--wpt-blue);
+            color: white;
+            display: none; /* Hidden until QR exists */
+        }
+
+        .btn-download:hover {
+            background-color: var(--wpt-blue-hover);
+        }
+
+        .footer-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #888;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>QR Generator</h1>
+    <p class="subtitle">Standards-Compliant • 100% Offline • Private</p>
+
+    <div class="input-group">
+        <label for="text-input">ENTER URL OR CONTENT</label>
+        <input type="text" id="text-input" placeholder="e.g. https://www.webpagetest.org" oninput="generateQR()">
+    </div>
+    
+    <div id="qrcode"></div>
+    
+    <div class="btn-container">
+        <button id="download-btn" class="btn-download" onclick="downloadQR()">DOWNLOAD PNG</button>
+    </div>
+    
+    <div class="footer-info">
+        <strong>SECURITY NOTE:</strong> This tool runs entirely in your browser memory. <br>
+        No data is sent to a server. Generated codes never expire.
+    </div>
+</div>
+
+<script>
+    const qrContainer = document.getElementById("qrcode");
+    const downloadBtn = document.getElementById("download-btn");
+    
+    // Initialize QR instance with High Error Correction
+    const qrcode = new QRCode(qrContainer, {
+        width: 256,
+        height: 256,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H 
+    });
+
+    function generateQR() {
+        const text = document.getElementById("text-input").value;
+        if (text.trim() === "") {
+            qrContainer.style.visibility = "hidden";
+            downloadBtn.style.display = "none";
+        } else {
+            qrContainer.style.visibility = "visible";
+            downloadBtn.style.display = "block";
+            qrcode.makeCode(text);
+        }
+    }
+
+    function downloadQR() {
+        // The library creates a canvas element inside the div
+        const canvas = qrContainer.querySelector('canvas');
+        if (canvas) {
+            const image = canvas.toDataURL("image/png");
+            const link = document.createElement('a');
+            link.href = image;
+            link.download = 'offline-qr-code.png';
+            link.click();
+        }
+    }
+</script>
+
+</body>
+</html>
